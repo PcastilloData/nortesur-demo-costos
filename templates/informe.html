@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Informe{% endblock %}
+{% block content %}
+  <h1>Informe</h1>
+  <p class="lead">Totales por centro de costo, familia y concepto.</p>
+
+  <form class="toolbar" method="get" action="{{ url_for('informe') }}">
+    <div>
+      <label for="periodo">Período</label>
+      <select name="periodo" id="periodo" onchange="this.form.submit()">
+        {% for p in periodos %}
+          <option value="{{ p }}" {% if p == periodo %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+
+  {% if data %}
+    <div class="grid-3" style="margin-bottom:1rem;">
+      <div class="stat">
+        <div class="label">Total</div>
+        <div class="value">{{ data.total | clp }}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Líneas</div>
+        <div class="value">{{ data.lineas }}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Fuente</div>
+        <div class="value" style="font-size:1rem;">
+          {% if data.publicado %}
+            <span class="badge ok">Consolidado</span>
+          {% else %}
+            <span class="badge warn">Borrador clasificado</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="panel table-wrap">
+        <h2 style="margin-top:0;font-size:1.05rem;">Por centro de costo</h2>
+        {% if data.por_cc %}
+          <table>
+            <thead>
+              <tr><th>CC</th><th class="num">N</th><th class="num">Total</th></tr>
+            </thead>
+            <tbody>
+              {% for r in data.por_cc %}
+                <tr>
+                  <td>{{ r.clave }}</td>
+                  <td class="num">{{ r.n }}</td>
+                  <td class="num">{{ r.total | clp }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="empty">Sin datos.</p>
+        {% endif %}
+      </div>
+
+      <div class="panel table-wrap">
+        <h2 style="margin-top:0;font-size:1.05rem;">Por familia</h2>
+        {% if data.por_familia %}
+          <table>
+            <thead>
+              <tr><th>Familia</th><th class="num">N</th><th class="num">Total</th></tr>
+            </thead>
+            <tbody>
+              {% for r in data.por_familia %}
+                <tr>
+                  <td>{{ r.clave }}</td>
+                  <td class="num">{{ r.n }}</td>
+                  <td class="num">{{ r.total | clp }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="empty">Sin datos.</p>
+        {% endif %}
+      </div>
+
+      <div class="panel table-wrap">
+        <h2 style="margin-top:0;font-size:1.05rem;">Por concepto</h2>
+        {% if data.por_concepto %}
+          <table>
+            <thead>
+              <tr><th>Concepto</th><th class="num">N</th><th class="num">Total</th></tr>
+            </thead>
+            <tbody>
+              {% for r in data.por_concepto %}
+                <tr>
+                  <td>{{ r.clave }}</td>
+                  <td class="num">{{ r.n }}</td>
+                  <td class="num">{{ r.total | clp }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="empty">Sin datos.</p>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <p class="empty">Seleccione un período.</p>
+  {% endif %}
+{% endblock %}

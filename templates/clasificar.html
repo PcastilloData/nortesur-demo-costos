@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Clasificar{% endblock %}
+{% block content %}
+  <h1>Clasificar</h1>
+  <p class="lead">Asigne centro de costo, familia y concepto desde el catálogo.</p>
+
+  <form class="toolbar" method="get" action="{{ url_for('clasificar_view') }}">
+    <div>
+      <label for="periodo">Período</label>
+      <select name="periodo" id="periodo" onchange="this.form.submit()">
+        {% for p in periodos %}
+          <option value="{{ p }}" {% if p == periodo %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2 style="margin-top:0;font-size:1.05rem;">Egresos del período</h2>
+      {% if egresos %}
+        <ul class="list-links">
+          {% for e in egresos %}
+            <li>
+              <a href="{{ url_for('clasificar_view', egreso_id=e.id, periodo=periodo) }}">
+                #{{ e.id }} · {{ e.proveedor }}
+              </a>
+              <div class="muted">{{ e.detalle }} · {{ e.monto | clp }}</div>
+              {% if e.clasificado and e.centro_costo and e.familia and e.concepto %}
+                <span class="badge ok">{{ e.centro_costo }} / {{ e.familia }} / {{ e.concepto }}</span>
+              {% else %}
+                <span class="badge warn">Sin clasificar</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">Sin egresos.</p>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      {% if egreso %}
+        <h2 style="margin-top:0;font-size:1.05rem;">Egreso #{{ egreso.id }}</h2>
+        <dl class="meta-box">
+          <dt>Proveedor</dt>
+          <dd>{{ egreso.proveedor }}</dd>
+          <dt>Detalle</dt>
+          <dd>{{ egreso.detalle }}</dd>
+          <dt>Monto</dt>
+          <dd>{{ egreso.monto | clp }}</dd>
+          <dt>Origen</dt>
+          <dd>{{ egreso.origen }} · {{ egreso.periodo }}</dd>
+        </dl>
+
+        <form method="post" action="{{ url_for('clasificar_view', egreso_id=egreso.id) }}">
+          <input type="hidden" name="egreso_id" value="{{ egreso.id }}">
+          <input type="hidden" name="periodo" value="{{ egreso.periodo }}">
+          <div class="form-grid">
+            <div>
+              <label for="centro_costo">Centro de costo</label>
+              <select name="centro_costo" id="centro_costo" required>
+                <option value="">Seleccione…</option>
+                {% for c in centros %}
+                  <option value="{{ c.codigo }}"
+                    {% if egreso.centro_costo == c.codigo %}selected{% endif %}>
+                    {{ c.codigo }} — {{ c.nombre }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="familia">Familia</label>
+              <select name="familia" id="familia" required>
+                <option value="">Seleccione…</option>
+                {% for f in familias %}
+                  <option value="{{ f.codigo }}"
+                    {% if egreso.familia == f.codigo %}selected{% endif %}>
+                    {{ f.codigo }} — {{ f.nombre }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="concepto">Concepto</label>
+              <select name="concepto" id="concepto" required>
+                <option value="">Seleccione…</option>
+                {% for c in conceptos %}
+                  <option value="{{ c.codigo }}"
+                    data-familia="{{ c.padre_familia }}"
+                    {% if egreso.concepto == c.codigo %}selected{% endif %}>
+                    {{ c.codigo }} — {{ c.nombre }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn">Guardar clasificación</button>
+        </form>
+        <p class="muted" style="margin-top:0.85rem;">
+          Si el período ya está publicado, la edición se rechaza.
+        </p>
+        <script>
+          (function () {
+            var familia = document.getElementById("familia");
+            var concepto = document.getElementById("concepto");
+            if (!familia || !concepto) return;
+            function filtrar() {
+              var fam = familia.value;
+              var opts = concepto.querySelectorAll("option[data-familia]");
+              var keep = concepto.value;
+              opts.forEach(function (o) {
+                var ok = !fam || o.getAttribute("data-familia") === fam;
+                o.hidden = !ok;
+                o.disabled = !ok;
+              });
+              var sel = concepto.querySelector("option:checked");
+              if (sel && sel.disabled) {
+                concepto.value = "";
+              } else if (keep) {
+                concepto.value = keep;
+              }
+            }
+            familia.addEventListener("change", filtrar);
+            filtrar();
+          })();
+        </script>
+      {% else %}
+        <p class="empty">Seleccione un egreso de la lista para clasificarlo.</p>
+        {% if pendientes %}
+          <p class="muted">{{ pendientes | length }} pendiente(s) en este período.</p>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

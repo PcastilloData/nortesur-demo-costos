@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Egresos{% endblock %}
+{% block content %}
+  <h1>Egresos</h1>
+  <p class="lead">Movimientos del período (OC, factura o carga manual).</p>
+
+  <form class="toolbar" method="get" action="{{ url_for('egresos') }}">
+    <div>
+      <label for="periodo">Período</label>
+      <select name="periodo" id="periodo" onchange="this.form.submit()">
+        {% for p in periodos %}
+          <option value="{{ p }}" {% if p == periodo %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+
+  <div class="panel table-wrap">
+    {% if egresos %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Origen</th>
+            <th>Folio / OC</th>
+            <th>Proveedor</th>
+            <th>Detalle</th>
+            <th class="num">Monto</th>
+            <th>CC</th>
+            <th>Familia</th>
+            <th>Concepto</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in egresos %}
+            <tr>
+              <td>{{ e.id }}</td>
+              <td><span class="badge">{{ e.origen }}</span></td>
+              <td>
+                {% if e.folio %}{{ e.folio }}{% endif %}
+                {% if e.folio and e.numero_oc %} · {% endif %}
+                {% if e.numero_oc %}{{ e.numero_oc }}{% endif %}
+                {% if not e.folio and not e.numero_oc %}—{% endif %}
+              </td>
+              <td>{{ e.proveedor }}</td>
+              <td>{{ e.detalle }}</td>
+              <td class="num">{{ e.monto | clp }}</td>
+              <td>{{ e.centro_costo or '—' }}</td>
+              <td>{{ e.familia or '—' }}</td>
+              <td>{{ e.concepto or '—' }}</td>
+              <td>
+                {% if e.clasificado and e.centro_costo and e.familia and e.concepto %}
+                  <span class="badge ok">Clasificado</span>
+                {% else %}
+                  <span class="badge warn">Pendiente</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">No hay egresos para el período seleccionado.</p>
+    {% endif %}
+  </div>
+{% endblock %}

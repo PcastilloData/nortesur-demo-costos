@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Costos{% endblock %} · NorteSur SpA</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">NorteSur SpA <span>Costos</span></div>
+    <nav class="nav">
+      <a href="{{ url_for('egresos') }}" class="{{ 'activo' if activo == 'egresos' else '' }}">Egresos</a>
+      <a href="{{ url_for('clasificar_view') }}" class="{{ 'activo' if activo == 'clasificar' else '' }}">Clasificar</a>
+      <a href="{{ url_for('candidatos') }}" class="{{ 'activo' if activo == 'candidatos' else '' }}">Candidatos</a>
+      <a href="{{ url_for('consolidar') }}" class="{{ 'activo' if activo == 'consolidar' else '' }}">Consolidar</a>
+      <a href="{{ url_for('informe') }}" class="{{ 'activo' if activo == 'informe' else '' }}">Informe</a>
+      <a href="{{ url_for('auditoria') }}" class="{{ 'activo' if activo == 'auditoria' else '' }}">Auditoría</a>
+      <a href="{{ url_for('arquitectura') }}" class="{{ 'activo' if activo == 'arquitectura' else '' }}">Arquitectura</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Candidatos{% endblock %}
+{% block content %}
+  <h1>Candidatos</h1>
+  <p class="lead">Sugerencias fijas de clasificación. Confirmar aplica las tres categorías al egreso.</p>
+
+  <div class="panel table-wrap">
+    {% if candidatos %}
+      <table>
+        <thead>
+          <tr>
+            <th>Egreso</th>
+            <th>Proveedor / Detalle</th>
+            <th class="num">Monto</th>
+            <th>Regla</th>
+            <th>Sugerido</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in candidatos %}
+            <tr>
+              <td>
+                #{{ c.egreso_id }}
+                <div class="muted">{{ c.periodo }}</div>
+              </td>
+              <td>
+                <strong>{{ c.proveedor }}</strong>
+                <div class="muted">{{ c.detalle }}</div>
+              </td>
+              <td class="num">{{ c.monto | clp }}</td>
+              <td>{{ c.regla_detalle }}</td>
+              <td>
+                {{ c.sugerido_cc }}<br>
+                {{ c.sugerido_familia }}<br>
+                {{ c.sugerido_concepto }}
+              </td>
+              <td>
+                {% if c.confirmado %}
+                  <span class="badge ok">Confirmado</span>
+                {% else %}
+                  <span class="badge warn">Pendiente</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if not c.confirmado %}
+                  <form method="post" action="{{ url_for('candidatos') }}" style="margin:0;">
+                    <input type="hidden" name="candidato_id" value="{{ c.candidato_id }}">
+                    <button type="submit" class="btn btn-accent">Confirmar</button>
+                  </form>
+                {% else %}
+                  <span class="muted">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">No hay candidatos registrados.</p>
+    {% endif %}
+  </div>
+{% endblock %}

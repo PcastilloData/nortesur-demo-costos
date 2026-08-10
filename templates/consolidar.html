@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Consolidar{% endblock %}
+{% block content %}
+  <h1>Consolidar</h1>
+  <p class="lead">Publica un snapshot inmutable del período. No recalcula: copia los egresos clasificados.</p>
+
+  <form class="toolbar" method="get" action="{{ url_for('consolidar') }}">
+    <div>
+      <label for="periodo">Período</label>
+      <select name="periodo" id="periodo" onchange="this.form.submit()">
+        {% for p in periodos %}
+          <option value="{{ p }}" {% if p == periodo %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+
+  {% if periodo %}
+    <div class="grid-3" style="margin-bottom:1rem;">
+      <div class="stat">
+        <div class="label">Clasificados</div>
+        <div class="value">{{ clasificados | length }}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Pendientes</div>
+        <div class="value">{{ pendientes | length }}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Estado</div>
+        <div class="value" style="font-size:1rem;">
+          {% if info %}
+            <span class="badge ok">Publicado</span>
+          {% else %}
+            <span class="badge warn">Borrador</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      {% if info %}
+        <p>
+          Consolidado publicado el <strong>{{ info.publicado_ts }}</strong>
+          · {{ info.n }} líneas · total {{ info.total | clp }}.
+        </p>
+        <p class="muted">El snapshot es inmutable; no se puede volver a publicar el mismo período.</p>
+      {% else %}
+        <form method="post" action="{{ url_for('consolidar') }}">
+          <input type="hidden" name="periodo" value="{{ periodo }}">
+          <p>
+            Se publicarán <strong>{{ clasificados | length }}</strong> egresos clasificados
+            del período <strong>{{ periodo }}</strong>.
+          </p>
+          {% if pendientes %}
+            <p class="muted">
+              Aún hay {{ pendientes | length }} egreso(s) sin clasificar; la publicación será rechazada.
+            </p>
+          {% endif %}
+          <button type="submit" class="btn"
+            {% if pendientes or not clasificados %}disabled{% endif %}>
+            Publicar consolidado
+          </button>
+        </form>
+      {% endif %}
+    </div>
+
+    {% if pendientes %}
+      <div class="panel table-wrap">
+        <h2 style="margin-top:0;font-size:1.05rem;">Pendientes de clasificar</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Proveedor</th>
+              <th>Detalle</th>
+              <th class="num">Monto</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in pendientes %}
+              <tr>
+                <td>{{ e.id }}</td>
+                <td>{{ e.proveedor }}</td>
+                <td>{{ e.detalle }}</td>
+                <td class="num">{{ e.monto | clp }}</td>
+                <td>
+                  <a class="btn btn-secondary" href="{{ url_for('clasificar_view', egreso_id=e.id, periodo=periodo) }}">Clasificar</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+
+    {% if snapshot %}
+      <div class="panel table-wrap">
+        <h2 style="margin-top:0;font-size:1.05rem;">Snapshot publicado</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Egreso</th>
+              <th>Proveedor</th>
+              <th>Detalle</th>
+              <th class="num">Monto</th>
+              <th>CC</th>
+              <th>Familia</th>
+              <th>Concepto</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in snapshot %}
+              <tr>
+                <td>#{{ s.egreso_id }}</td>
+                <td>{{ s.proveedor }}</td>
+                <td>{{ s.detalle }}</td>
+                <td class="num">{{ s.monto | clp }}</td>
+                <td>{{ s.centro_costo }}</td>
+                <td>{{ s.familia }}</td>
+                <td>{{ s.concepto }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  {% endif %}
+{% endblock %}
